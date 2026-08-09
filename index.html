@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jaser Arap — Violinist</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --black:#120c09;
+    --black2:#1b130f;
+    --black3:#241a14;
+    --gold:#cfa452;
+    --gold-bright:#f0d38c;
+    --wine:#7a1f2b;
+    --wine-bright:#a52e3d;
+    --ivory:#f3ead9;
+    --muted:#b9a98f;
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box;}
+
+  html{scroll-behavior:smooth;}
+
+  body{
+    background:var(--black);
+    color:var(--ivory);
+    font-family:'Jost', sans-serif;
+    overflow-x:hidden;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:0.01ms !important; animation-iteration-count:1 !important; transition-duration:0.01ms !important; scroll-behavior:auto !important;}
+  }
+
+  h1,h2,h3{font-family:'Cormorant Garamond', serif; font-weight:500; letter-spacing:0.01em;}
+
+  .eyebrow{
+    font-family:'Jost', sans-serif;
+    text-transform:uppercase;
+    letter-spacing:0.35em;
+    font-size:0.72rem;
+    color:var(--gold);
+    font-weight:500;
+  }
+
+  a{color:inherit;text-decoration:none;}
+
+  /* ---------- background texture ---------- */
+  .grain{
+    position:fixed; inset:0; pointer-events:none; z-index:2; opacity:0.05; mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  .vignette{
+    position:fixed; inset:0; pointer-events:none; z-index:1;
+    background:radial-gradient(ellipse at 50% 30%, transparent 40%, rgba(0,0,0,0.55) 100%);
+  }
+
+  /* ---------- floating rosin dust ---------- */
+  .dust{position:absolute; inset:0; overflow:hidden; pointer-events:none; z-index:1;}
+  .mote{
+    position:absolute;
+    width:3px;height:3px;
+    background:var(--gold-bright);
+    border-radius:50%;
+    opacity:0;
+    filter:blur(0.3px);
+    animation:drift linear infinite;
+  }
+  @keyframes drift{
+    0%{opacity:0; transform:translateY(0) translateX(0);}
+    10%{opacity:0.7;}
+    90%{opacity:0.4;}
+    100%{opacity:0; transform:translateY(-90vh) translateX(30px);}
+  }
+
+  /* ---------- nav ---------- */
+  nav{
+    position:fixed; top:0; left:0; right:0; z-index:50;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:1.6rem clamp(1.5rem,5vw,4rem);
+    background:linear-gradient(to bottom, rgba(18,12,9,0.85), transparent);
+  }
+  .nav-mark{font-family:'Cormorant Garamond',serif; font-size:1.3rem; letter-spacing:0.08em; color:var(--ivory);}
+  .nav-mark span{color:var(--gold);}
+  .nav-links{display:flex; gap:2.2rem; font-size:0.78rem; letter-spacing:0.18em; text-transform:uppercase; color:var(--muted);}
+  .nav-links a{position:relative; padding-bottom:4px; transition:color 0.3s;}
+  .nav-links a:hover{color:var(--gold-bright);}
+  .nav-links a::after{content:'';position:absolute;left:0;bottom:0;width:0;height:1px;background:var(--gold);transition:width 0.35s ease;}
+  .nav-links a:hover::after{width:100%;}
+  @media (max-width:640px){.nav-links{display:none;}}
+
+  /* ---------- hero ---------- */
+  .hero{
+    min-height:100svh;
+    position:relative;
+    display:flex; align-items:center;
+    padding:0 clamp(1.5rem,6vw,6rem);
+  }
+  .hero-bg{
+    position:absolute; inset:0; z-index:0;
+    background-image:url('https://commons.wikimedia.org/wiki/Special:FilePath/German,_maple_Violin.JPG');
+    background-size:cover;
+    background-position:center 30%;
+    opacity:0;
+    animation:heroFade 2.4s ease forwards 0.2s;
+  }
+  .hero-bg::after{
+    content:'';
+    position:absolute; inset:0;
+    background:linear-gradient(100deg, rgba(18,12,9,0.97) 15%, rgba(18,12,9,0.75) 45%, rgba(18,12,9,0.35) 75%, rgba(18,12,9,0.55) 100%);
+  }
+  @keyframes heroFade{ to{opacity:1;} }
+
+  .hero-content{position:relative; z-index:3; max-width:720px;}
+
+  .hero-eyebrow{
+    opacity:0; transform:translateY(14px);
+    animation:riseIn 0.9s ease forwards 0.6s;
+    display:flex; align-items:center; gap:0.9rem; margin-bottom:1.6rem;
+  }
+  .hero-eyebrow .line{width:38px; height:1px; background:var(--gold);}
+
+  .hero h1{
+    font-size:clamp(3.2rem, 9vw, 6.4rem);
+    line-height:0.98;
+    color:var(--ivory);
+    opacity:0; transform:translateY(24px);
+    animation:riseIn 1s ease forwards 0.85s;
+  }
+  .hero h1 em{font-style:italic; color:var(--gold-bright); font-weight:400;}
+
+  .bow-stroke{
+    width:min(420px, 60vw);
+    height:14px;
+    margin:1.1rem 0 1.6rem;
+  }
+  .bow-stroke path{
+    fill:none;
+    stroke:var(--gold);
+    stroke-width:1.4;
+    stroke-linecap:round;
+    stroke-dasharray:600;
+    stroke-dashoffset:600;
+    animation:drawBow 1.6s cubic-bezier(.4,0,.2,1) forwards 1.5s;
+  }
+  @keyframes drawBow{ to{stroke-dashoffset:0;} }
+
+  .hero p{
+    font-size:1.05rem;
+    color:var(--muted);
+    max-width:480px;
+    line-height:1.75;
+    font-weight:300;
+    opacity:0; transform:translateY(18px);
+    animation:riseIn 0.9s ease forwards 1.9s;
+  }
+
+  @keyframes riseIn{ to{opacity:1; transform:translateY(0);} }
+
+  .scroll-cue{
+    position:absolute; bottom:2.4rem; left:clamp(1.5rem,6vw,6rem);
+    display:flex; align-items:center; gap:0.7rem;
+    font-size:0.68rem; letter-spacing:0.28em; text-transform:uppercase; color:var(--muted);
+    opacity:0; animation:riseIn 1s ease forwards 2.3s;
+    z-index:3;
+  }
+  .scroll-cue .stick{width:1px; height:34px; background:linear-gradient(var(--gold), transparent); position:relative; overflow:hidden;}
+  .scroll-cue .stick::after{
+    content:''; position:absolute; top:-100%; left:0; width:100%; height:100%;
+    background:var(--gold-bright);
+    animation:travel 1.9s ease-in-out infinite;
+  }
+  @keyframes travel{ 0%{top:-100%;} 60%{top:100%;} 100%{top:100%;} }
+
+  /* ---------- section shell ---------- */
+  section{position:relative; z-index:2; padding:8rem clamp(1.5rem,6vw,6rem);}
+  .divider{
+    width:100%; max-width:160px; height:1px; background:var(--gold);
+    margin:0 auto; opacity:0.5;
+    transform:scaleX(0); transform-origin:left;
+  }
+  .reveal{opacity:0; transform:translateY(30px); transition:opacity 0.9s ease, transform 0.9s ease;}
+  .reveal.in{opacity:1; transform:translateY(0);}
+  .reveal-line{transform:scaleX(0); transition:transform 1s ease;}
+  .reveal-line.in{transform:scaleX(1);}
+
+  /* ---------- about ---------- */
+  .about{
+    display:grid; grid-template-columns:0.85fr 1.15fr; gap:clamp(2rem,5vw,5rem); align-items:center;
+    max-width:1180px; margin:0 auto;
+  }
+  @media (max-width:860px){.about{grid-template-columns:1fr;}}
+
+  .about-frame{
+    position:relative; aspect-ratio:4/5; overflow:hidden;
+    border:1px solid rgba(207,164,82,0.35);
+    padding:14px;
+  }
+  .about-frame::before{
+    content:''; position:absolute; inset:0; border:1px solid rgba(207,164,82,0.2); margin:6px; pointer-events:none;
+  }
+  .about-frame img{
+    width:100%; height:100%; object-fit:cover; display:block;
+    filter:sepia(0.15) saturate(1.05);
+    transition:transform 1.4s cubic-bezier(.2,.7,.2,1);
+  }
+  .about-frame:hover img{transform:scale(1.06);}
+  .about-frame.img-fallback{background:radial-gradient(circle at 35% 30%, var(--black3), var(--black) 75%);}
+
+  /* ---------- gallery ---------- */
+  .gallery-title{
+    text-align:center; font-size:clamp(2rem,4vw,2.8rem); margin-bottom:3rem;
+  }
+  .gallery-grid{
+    display:grid; grid-template-columns:repeat(3, 1fr); gap:1.4rem;
+    max-width:1180px; margin:0 auto;
+  }
+  @media (max-width:860px){.gallery-grid{grid-template-columns:1fr;}}
+  .gallery-item{
+    position:relative; aspect-ratio:3/4; overflow:hidden;
+    border:1px solid rgba(207,164,82,0.25);
+    background:radial-gradient(circle at 35% 30%, var(--black3), var(--black) 75%);
+  }
+  .gallery-item img{
+    width:100%; height:100%; object-fit:cover; display:block;
+    filter:sepia(0.12) saturate(1.05);
+    transition:transform 1.2s cubic-bezier(.2,.7,.2,1), filter 0.6s ease;
+  }
+  .gallery-item:hover img{transform:scale(1.08); filter:sepia(0) saturate(1.1);}
+  .gallery-item figcaption{
+    position:absolute; left:0; right:0; bottom:0;
+    padding:1.1rem 1.2rem;
+    font-size:0.78rem; letter-spacing:0.04em; color:var(--ivory);
+    background:linear-gradient(to top, rgba(18,12,9,0.92), transparent);
+    transform:translateY(8px); opacity:0; transition:opacity 0.4s ease, transform 0.4s ease;
+  }
+  .gallery-item:hover figcaption{opacity:1; transform:translateY(0);}
+  .gallery-item.img-fallback figcaption{opacity:1; transform:translateY(0); position:static; background:none; padding:1.4rem;}
+
+  .about-text .eyebrow{margin-bottom:1.2rem;}
+  .about-text h2{font-size:clamp(2.2rem,4vw,3.1rem); margin-bottom:1.4rem; color:var(--ivory);}
+  .about-text p{color:var(--muted); font-weight:300; line-height:1.9; font-size:1.02rem; margin-bottom:1.1rem;}
+  .about-text p span{color:var(--gold-bright); font-style:italic; font-family:'Cormorant Garamond',serif; font-size:1.1em;}
+
+  /* ---------- achievement ---------- */
+  .achievement{
+    text-align:center;
+    background:radial-gradient(ellipse at center, var(--black3) 0%, var(--black) 70%);
+    border-top:1px solid rgba(207,164,82,0.15);
+    border-bottom:1px solid rgba(207,164,82,0.15);
+  }
+  .medal-wrap{position:relative; width:min(260px,50vw); margin:0 auto 2.2rem; aspect-ratio:1;}
+  .medal-ring{
+    position:absolute; inset:0; border-radius:50%;
+    border:1px solid rgba(207,164,82,0.4);
+    animation:spin 26s linear infinite;
+  }
+  .medal-ring.r2{inset:14px; border-color:rgba(207,164,82,0.22); animation-duration:34s; animation-direction:reverse;}
+  @keyframes spin{ to{transform:rotate(360deg);} }
+  .medal-core{
+    position:absolute; inset:34px; border-radius:50%;
+    background:radial-gradient(circle at 38% 32%, var(--gold-bright), var(--gold) 45%, #8a6a2c 100%);
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    box-shadow:0 0 50px rgba(207,164,82,0.35), inset 0 0 20px rgba(0,0,0,0.35);
+  }
+  .medal-core .num{font-family:'Cormorant Garamond',serif; font-size:clamp(2.4rem,6vw,3.6rem); color:var(--black); font-weight:600; line-height:1;}
+  .medal-core .label{font-size:0.62rem; letter-spacing:0.2em; text-transform:uppercase; color:rgba(18,12,9,0.75); margin-top:0.3rem;}
+  .medal-shine{
+    position:absolute; inset:34px; border-radius:50%; overflow:hidden; pointer-events:none;
+  }
+  .medal-shine::after{
+    content:''; position:absolute; top:-50%; left:-150%; width:60%; height:200%;
+    background:linear-gradient(75deg, transparent, rgba(255,255,255,0.55), transparent);
+    animation:shine 4.5s ease-in-out infinite;
+  }
+  @keyframes shine{ 0%{left:-150%;} 35%{left:160%;} 100%{left:160%;} }
+
+  .achievement h2{font-size:clamp(1.9rem,4vw,2.7rem); margin-bottom:0.8rem;}
+  .achievement .venue{color:var(--gold-bright); font-family:'Cormorant Garamond',serif; font-style:italic; font-size:1.3rem; margin-bottom:0.6rem;}
+  .achievement .note{color:var(--muted); font-weight:300; max-width:520px; margin:1.2rem auto 0; line-height:1.8;}
+
+  /* ---------- connect / buttons ---------- */
+  .connect{text-align:center;}
+  .connect .eyebrow{display:block; margin-bottom:1rem;}
+  .connect h2{font-size:clamp(2.2rem,4vw,3rem); margin-bottom:0.8rem;}
+  .connect .sub{color:var(--muted); font-weight:300; max-width:480px; margin:0 auto 3.2rem;}
+
+  .btn-row{display:flex; gap:1.4rem; justify-content:center; flex-wrap:wrap;}
+
+  .social-btn{
+    position:relative;
+    display:flex; align-items:center; gap:0.9rem;
+    padding:1.15rem 2.3rem;
+    border:1px solid rgba(207,164,82,0.4);
+    background:rgba(207,164,82,0.03);
+    font-size:0.85rem; letter-spacing:0.14em; text-transform:uppercase; font-weight:500;
+    overflow:hidden;
+    transition:border-color 0.4s, transform 0.4s, box-shadow 0.4s;
+    min-width:230px;
+    justify-content:center;
+  }
+  .social-btn svg{width:20px; height:20px; flex-shrink:0; position:relative; z-index:2;}
+  .social-btn span{position:relative; z-index:2;}
+  .social-btn::before{
+    content:''; position:absolute; inset:0; left:-100%;
+    background:linear-gradient(100deg, var(--wine), var(--gold));
+    transition:left 0.5s cubic-bezier(.2,.7,.2,1);
+    z-index:1;
+  }
+  .social-btn:hover::before{left:0;}
+  .social-btn:hover{
+    transform:translateY(-4px);
+    border-color:var(--gold-bright);
+    box-shadow:0 14px 34px rgba(207,164,82,0.22);
+    color:var(--black);
+  }
+
+  /* ---------- footer ---------- */
+  footer{
+    padding:3.2rem clamp(1.5rem,6vw,6rem) 3rem;
+    text-align:center;
+    border-top:1px solid rgba(207,164,82,0.12);
+  }
+  footer .fmark{font-family:'Cormorant Garamond',serif; font-size:1.15rem; letter-spacing:0.05em; color:var(--gold-bright); margin-bottom:0.5rem;}
+  footer .fnote{font-size:0.72rem; letter-spacing:0.12em; color:var(--muted); text-transform:uppercase;}
+</style>
+</head>
+<body>
+
+<div class="grain"></div>
+<div class="vignette"></div>
+
+<nav>
+  <div class="nav-mark">Jaser <span>Arap</span></div>
+  <div class="nav-links">
+    <a href="#about">About</a>
+    <a href="#gallery">Gallery</a>
+    <a href="#achievement">Tirana '2nd</a>
+    <a href="#connect">Connect</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="hero-bg"></div>
+  <div class="dust" id="dust"></div>
+  <div class="hero-content">
+    <div class="hero-eyebrow"><span class="line"></span><span class="eyebrow">Violinist</span></div>
+    <h1>Jaser <em>Arap</em></h1>
+    <svg class="bow-stroke" viewBox="0 0 420 14" preserveAspectRatio="none">
+      <path d="M2,7 C 80,1 140,13 210,7 C 280,1 340,13 418,7" />
+    </svg>
+    <p>Second place, violin competition — Tirana, Albania. Every performance is a bow drawn with intention: precise, warm, and unmistakably his own.</p>
+  </div>
+  <div class="scroll-cue"><div class="stick"></div><span>Scroll</span></div>
+</header>
+
+<section id="about">
+  <div class="about">
+    <div class="about-frame reveal">
+      <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Violin_(189739393).jpeg" alt="Close-up of a violin's strings and polished wood" loading="lazy" onerror="this.style.display='none';this.parentElement.classList.add('img-fallback');">
+    </div>
+    <div class="about-text reveal">
+      <span class="eyebrow">The Instrument, The Player</span>
+      <h2>Four strings. One voice.</h2>
+      <p>Behind every note is <span>hours of practice</span>, a steady bow arm, and an ear tuned to the smallest details — intonation, phrasing, the silence between phrases that says as much as the sound itself.</p>
+      <p>That discipline carried onto the stage in Tirana, where it earned a <span>second-place finish</span> against strong competition from across Albania — a result built one rehearsal at a time.</p>
+    </div>
+  </div>
+</section>
+
+<section id="gallery">
+  <span class="eyebrow" style="display:block; text-align:center; margin-bottom:0.9rem;">In Frame</span>
+  <h2 class="gallery-title reveal">Moments With the Instrument</h2>
+  <div class="gallery-grid">
+    <figure class="gallery-item reveal">
+      <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Violin_(39957510).jpeg" alt="A violin resting in natural light" loading="lazy" onerror="this.parentElement.classList.add('img-fallback');this.remove();">
+      <figcaption>Resting between rehearsals</figcaption>
+    </figure>
+    <figure class="gallery-item reveal">
+      <img src="https://commons.wikimedia.org/wiki/Special:FilePath/A_violin_scroll_and_finger_board_in_the_making.jpg" alt="Detail of a violin scroll and fingerboard" loading="lazy" onerror="this.parentElement.classList.add('img-fallback');this.remove();">
+      <figcaption>The scroll — every curve deliberate</figcaption>
+    </figure>
+    <figure class="gallery-item reveal">
+      <img src="https://commons.wikimedia.org/wiki/Special:FilePath/German,_maple_Violin.JPG" alt="A maple violin lit dramatically against a dark background" loading="lazy" onerror="this.parentElement.classList.add('img-fallback');this.remove();">
+      <figcaption>Maple and varnish, warmed by light</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="achievement" class="achievement">
+  <div class="reveal">
+    <div class="medal-wrap">
+      <div class="medal-ring"></div>
+      <div class="medal-ring r2"></div>
+      <div class="medal-core">
+        <span class="num">2nd</span>
+        <span class="label">Place</span>
+      </div>
+      <div class="medal-shine"></div>
+    </div>
+    <span class="eyebrow">Competition Result</span>
+    <h2 style="margin-top:0.7rem;">Second Place Finish</h2>
+    <div class="venue">Violin Competition · Tirana, Albania</div>
+    <p class="note">A milestone earned on stage, in front of judges and an audience who came for the same reason every musician plays: to feel something true in the music.</p>
+  </div>
+</section>
+
+<section id="connect" class="connect">
+  <div class="reveal">
+    <span class="eyebrow">Hear More · Follow Along</span>
+    <h2>Stay in the Sound</h2>
+    <p class="sub">Performances, practice sessions, and behind-the-bow moments — posted regularly.</p>
+    <div class="btn-row">
+      <a class="social-btn" href="https://www.instagram.com/Jaser.Arap" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1" fill="currentColor" stroke="none"/></svg>
+        <span>Instagram</span>
+      </a>
+      <a class="social-btn" href="https://www.youtube.com/@JasersStrings" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="M10.5 9.2 L15 12 L10.5 14.8 Z" fill="currentColor" stroke="none"/></svg>
+        <span>YouTube</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="fmark">Jaser Arap</div>
+  <div class="fnote">Violin · Tirana, Albania</div>
+</footer>
+
+<script>
+  // rosin dust particles
+  const dust = document.getElementById('dust');
+  const n = window.innerWidth < 640 ? 14 : 26;
+  for(let i=0;i<n;i++){
+    const m = document.createElement('div');
+    m.className = 'mote';
+    const size = (Math.random()*2.5 + 1.5).toFixed(1);
+    m.style.width = size+'px';
+    m.style.height = size+'px';
+    m.style.left = Math.random()*100+'%';
+    m.style.bottom = (Math.random()*20)+'%';
+    m.style.animationDuration = (7 + Math.random()*10)+'s';
+    m.style.animationDelay = (Math.random()*10)+'s';
+    dust.appendChild(m);
+  }
+
+  // scroll reveal
+  const revealEls = document.querySelectorAll('.reveal, .divider');
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{
+      if(e.isIntersecting){
+        e.target.classList.add('in');
+        io.unobserve(e.target);
+      }
+    });
+  }, {threshold:0.2});
+  revealEls.forEach(el=>{
+    el.classList.add('reveal-line');
+    io.observe(el);
+  });
+
+  // stagger gallery cards
+  document.querySelectorAll('.gallery-item').forEach((el, i)=>{
+    el.style.transitionDelay = (i * 0.15) + 's';
+  });
+</script>
+
+</body>
+</html>
